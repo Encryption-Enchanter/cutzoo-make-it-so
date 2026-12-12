@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>CUTZOO: Make It So</title>
+    <style>
+      button, [role="button"] { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #050914;
+        --bg2: #0a1230;
+        --panel: #0d1738;
+        --panel-line: #2b3f7d;
+        --ink: #eef2ff;
+        --muted: #a9b6dd;
+        --gold: #f2b23e;
+        --gold-soft: #ffd98a;
+        --red: #c33b47;
+        --blue: #6ea8ff;
+        --teal: #57d7c5;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        background: radial-gradient(1200px 700px at 50% -10%, #16245c 0%, var(--bg) 55%) fixed, var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        min-height: 100vh;
+      }
+      .wrap { max-width: 1020px; margin: 0 auto; padding: 18px 14px 26px; }
+      header.hero { text-align: center; padding: 10px 6px 4px; }
+      .dedication-line {
+        color: var(--gold-soft);
+        font-family: Georgia, "Times New Roman", serif;
+        font-style: italic;
+        font-size: clamp(0.95rem, 2.6vw, 1.1rem);
+        margin: 0 0 6px;
+        letter-spacing: 0.02em;
+      }
+      h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.9rem, 6vw, 3.1rem);
+        margin: 0;
+        letter-spacing: 0.06em;
+        color: var(--ink);
+      }
+      h1 .gold { color: var(--gold); }
+      .story {
+        color: var(--muted);
+        max-width: 640px;
+        margin: 10px auto 0;
+        font-size: clamp(0.98rem, 2.8vw, 1.08rem);
+        line-height: 1.55;
+      }
+      .topbar { display: flex; justify-content: flex-end; margin: 12px 2px 8px; }
+      .sound-btn {
+        background: var(--panel);
+        color: var(--ink);
+        border: 1px solid var(--panel-line);
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .stage {
+        position: relative;
+        border: 1px solid var(--panel-line);
+        border-radius: 16px;
+        overflow: hidden;
+        background: #02040c;
+        box-shadow: 0 18px 50px rgba(0,0,0,0.55);
+      }
+      canvas { display: block; width: 100%; height: auto; touch-action: none; }
+      .banner {
+        position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+        max-width: 92%;
+        background: rgba(5, 10, 30, 0.88);
+        border: 1px solid var(--gold);
+        color: var(--gold-soft);
+        border-radius: 12px;
+        padding: 10px 18px;
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-size: clamp(0.95rem, 3vw, 1.15rem);
+        text-align: center;
+        opacity: 0; pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+      .banner.show { opacity: 1; }
+      .overlay {
+        position: absolute; inset: 0;
+        display: flex;
+        text-align: center;
+        padding: 22px 18px;
+        background: rgba(3, 6, 20, 0.86);
+        overflow-y: auto;
+      }
+      .overlay .inner {
+        margin: auto;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        max-width: 100%;
+      }
+      .overlay.hidden { display: none; }
+      .overlay h2 {
+        font-family: Georgia, serif;
+        font-size: clamp(1.5rem, 5.4vw, 2.4rem);
+        margin: 0 0 8px;
+        letter-spacing: 0.04em;
+      }
+      .overlay p { color: var(--muted); line-height: 1.6; max-width: 560px; margin: 6px 0; font-size: clamp(0.95rem, 2.8vw, 1.05rem); }
+      .overlay .dedication {
+        font-family: Georgia, serif; font-style: italic; color: var(--gold-soft);
+        font-size: clamp(1.05rem, 3.4vw, 1.35rem); margin-bottom: 4px;
+      }
+      .overlay .years { color: var(--muted); font-family: Georgia, serif; letter-spacing: 0.25em; margin: 0 0 14px; }
+      .big-quote {
+        font-family: Georgia, serif;
+        font-size: clamp(1.7rem, 6.5vw, 3rem);
+        color: var(--gold);
+        margin: 10px 0 2px;
+        min-height: 1.2em;
+      }
+      .big-quote.engage { color: var(--ink); }
+      .btn {
+        margin-top: 16px;
+        background: linear-gradient(180deg, #ffb347, #e07f1f);
+        color: #231303;
+        border: none;
+        border-radius: 12px;
+        padding: 13px 30px;
+        font-size: 1.08rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(224, 127, 31, 0.35);
+      }
+      .btn:active { transform: translateY(1px); }
+      .stats { color: var(--ink); font-size: 1.05rem; margin-top: 8px; }
+      .stars-bg {
+        position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+      }
+      .stars-bg i {
+        position: absolute; width: 2px; height: 2px; border-radius: 50%;
+        background: #cfe0ff; opacity: 0.8;
+        animation: twinkle 2.6s ease-in-out infinite;
+      }
+      @keyframes twinkle { 0%,100% { opacity: 0.25; } 50% { opacity: 0.95; } }
+      .warp i { animation: warpstreak 0.7s linear infinite; height: 3px; width: 46px; border-radius: 3px; background: linear-gradient(90deg, transparent, #bcd4ff); }
+      @keyframes warpstreak { from { transform: translateX(0) scaleX(0.4); opacity: 0; } 30% { opacity: 1; } to { transform: translateX(-46vw) scaleX(1.4); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .stars-bg i, .warp i { animation: none; }
+      }
+      .controls {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 10px; margin-top: 14px;
+      }
+      .controls .cluster { display: flex; gap: 10px; }
+      .pad-btn {
+        width: 64px; height: 64px; border-radius: 50%;
+        background: var(--panel);
+        border: 1px solid var(--panel-line);
+        color: var(--ink);
+        font-size: 1.25rem;
+        cursor: pointer;
+        user-select: none; -webkit-user-select: none;
+        touch-action: none;
+        display: flex; align-items: center; justify-content: center;
+        flex-direction: column; line-height: 1.05;
+      }
+      .pad-btn small { font-size: 0.58rem; letter-spacing: 0.08em; color: var(--muted); margin-top: 2px; }
+      .pad-btn:active, .pad-btn.held { background: #1c2c5e; border-color: var(--gold); }
+      .howto {
+        margin-top: 16px;
+        background: var(--panel);
+        border: 1px solid var(--panel-line);
+        border-radius: 14px;
+        padding: 14px 18px;
+        color: var(--muted);
+        line-height: 1.65;
+        font-size: 0.98rem;
+      }
+      .howto strong { color: var(--ink); }
+      kbd {
+        background: #060c24; border: 1px solid var(--panel-line); border-bottom-width: 2px;
+        border-radius: 6px; padding: 1px 7px; font-family: inherit; color: var(--ink); font-size: 0.9em;
+      }
+      footer { text-align: center; color: var(--muted); margin-top: 18px; font-family: Georgia, serif; font-style: italic; font-size: 0.95rem; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <p class="dedication-line">În memoria lui Sir Patrick Stewart (1940–2026)</p>
+        <h1>CUTZOO: <span class="gold">MAKE IT SO</span></h1>
+        <p class="story">Un căpitan chel, cu inima cât o galaxie, coboară pe o planetă ostilă să-și apere echipajul de alieni, apoi își ia nava înapoi în stele. Două niveluri, un singur ordin: <em>Make it so.</em></p>
+      </header>
+
+      <div class="topbar">
+        <button class="sound-btn" id="soundBtn" type="button">🔊 Sunet: pornit</button>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="game" width="960" height="540" aria-label="Joc CUTZOO: Make It So"></canvas>
+        <div class="banner" id="banner"></div>
+
+        <div class="overlay" id="menuOverlay">
+          <div class="stars-bg" id="menuStars"></div>
+          <div class="inner">
+          <p class="dedication">În memoria lui Sir Patrick Stewart</p>
+          <p class="years">1940 — 2026</p>
+          <h2>Căpitane, puntea e a ta</h2>
+          <p><strong>Nivelul 1 — Planeta:</strong> lupți corp la corp și cu fazerul contra dronelor și alienilor care au ocupat suprafața.</p>
+          <p><strong>Nivelul 2 — Orbita:</strong> iei comanda navei și respingi valul de nave extraterestre, ca în Space Invaders.</p>
+          <p>La final, cursul va fi setat. Și vei auzi ordinele care au făcut istorie.</p>
+          <button class="btn" id="startBtn" type="button">▶ &nbsp;LA POSTURI!</button>
+          <p style="margin-top:14px; font-style: italic;">Bonus pentru cunoscători: undeva pe planetă te așteaptă un ceai. Earl Grey. Fierbinte. ☕</p>
+          </div>
+        </div>
+
+        <div class="overlay hidden" id="overOverlay">
+          <div class="inner">
+          <h2 style="color: var(--red);">Nava e pierdută… de data asta</h2>
+          <p id="overText">Echipajul te va răzbuna, căpitane.</p>
+          <button class="btn" id="retryBtn" type="button">↻ &nbsp;ÎNCEARCĂ DIN NOU</button>
+          </div>
+        </div>
+
+        <div class="overlay hidden" id="winOverlay">
+          <div class="stars-bg warp" id="winStars"></div>
+          <div class="inner">
+          <p style="font-family: Georgia, serif; font-style: italic; color: var(--muted); margin: 0;">Cursul e setat, căpitane. Stelele ne așteaptă.</p>
+          <p class="big-quote" id="quote1">„Make it so.”</p>
+          <p class="big-quote engage" id="quote2">„Engage!”</p>
+          <h2 style="margin-top: 12px;">MISIUNE ÎNDEPLINITĂ 🖖</h2>
+          <p class="stats" id="winStats"></p>
+          <p class="dedication" style="margin-top: 10px;">În memoria lui Sir Patrick Stewart (1940–2026)</p>
+          <p style="max-width: 520px;">Mulțumim, căpitane, pentru toate călătoriile. Second star to the right… and straight on till morning.</p>
+          <button class="btn" id="againBtn" type="button">↻ &nbsp;JOACĂ DIN NOU</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls" aria-hidden="false">
+        <div class="cluster">
+          <button class="pad-btn" type="button" data-key="ArrowLeft">◀</button>
+          <button class="pad-btn" type="button" data-key="ArrowRight">▶</button>
+        </div>
+        <div class="cluster">
+          <button class="pad-btn" type="button" data-key="KeyK">FAZER<small>K</small></button>
+          <button class="pad-btn" type="button" data-key="ArrowUp">⬆<small>SARI</small></button>
+        </div>
+      </div>
+
+      <div class="howto">
+        <strong>Cum se joacă:</strong> mișcare <kbd>←</kbd> <kbd>→</kbd> sau <kbd>A</kbd>/<kbd>D</kbd> · săritură <kbd>↑</kbd> / <kbd>W</kbd> · fazer <kbd>K</kbd> sau <kbd>Spațiu</kbd> (în nivelul 2, torpilele pornesc cu aceeași tastă) · pe mobil, butoanele rotunde de sub ecran. În nivelul 1 învinge toți alienii de pe planetă; în nivelul 2 doboară întreaga formație înainte să-ți străpungă scuturile.
+      </div>
+
+      <footer>„Make it so.” — pentru căpitanul care ne-a învățat că viitorul poate fi bun. 🖖</footer>
+    </div>
+
+    <script>
+      "use strict";
+      var W = 960, H = 540, GROUND = 472;
+      var canvas = document.getElementById("game");
+      var ctx = canvas.getContext("2d");
+      var bannerEl = document.getElementById("banner");
+      var menuOverlay = document.getElementById("menuOverlay");
+      var overOverlay = document.getElementById("overOverlay");
+      var winOverlay = document.getElementById("winOverlay");
+
+      // ---------- decorative stars in overlays ----------
+      function fillStars(el, n, warp) {
+        var html = "";
+        for (var i = 0; i < n; i++) {
+          var x = Math.random() * 100, y = Math.random() * 100;
+          var d = (Math.random() * 2.4).toFixed(2);
+          if (warp) html += '<i style="left:' + (40 + Math.random() * 60) + '%;top:' + y + '%;animation-delay:' + d + 's"></i>';
+          else html += '<i style="left:' + x + '%;top:' + y + '%;animation-delay:' + d + 's"></i>';
+        }
+        el.innerHTML = html;
+      }
+      fillStars(document.getElementById("menuStars"), 70, false);
+      fillStars(document.getElementById("winStars"), 40, true);
+
+      // ---------- audio ----------
+      var audioCtx = null, soundOn = true;
+      function ac() {
+        if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; } }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+      function tone(f0, f1, dur, type, vol, delay) {
+        if (!soundOn) return;
+        var a = ac(); if (!a) return;
+        var t = a.currentTime + (delay || 0);
+        var o = a.createOscillator(), g = a.createGain();
+        o.type = type || "square";
+        o.frequency.setValueAtTime(f0, t);
+        o.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
+        g.gain.setValueAtTime(vol || 0.08, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(a.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      }
+      function sndPhaser() { tone(920, 240, 0.16, "sawtooth", 0.06); }
+      function sndTorp() { tone(520, 900, 0.14, "square", 0.05); }
+      function sndHit() { tone(180, 60, 0.18, "square", 0.10); }
+      function sndBoom() { tone(140, 40, 0.35, "sawtooth", 0.12); tone(90, 30, 0.4, "triangle", 0.12, 0.02); }
+      function sndHurt() { tone(300, 120, 0.2, "square", 0.09); }
+      function sndPickup() { tone(660, 660, 0.09, "sine", 0.09); tone(990, 990, 0.14, "sine", 0.09, 0.09); }
+      function sndWarp() { tone(120, 1400, 1.1, "sawtooth", 0.05); tone(240, 2000, 1.1, "sine", 0.04, 0.1); }
+      document.getElementById("soundBtn").addEventListener("click", function () {
+        soundOn = !soundOn;
+        this.textContent = soundOn ? "🔊 Sunet: pornit" : "🔇 Sunet: oprit";
+        if (soundOn) ac();
+      });
+
+      // ---------- input ----------
+      var keys = {};
+      var queuedShot = false;
+      var GAME_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "KeyA", "KeyD", "KeyW", "KeyK", "KeyJ", "KeyX"];
+      window.addEventListener("keydown", function (e) {
+        if (GAME_KEYS.indexOf(e.code) >= 0) e.preventDefault();
+        keys[e.code] = true;
+        if (!e.repeat && (e.code === "KeyK" || e.code === "KeyJ" || e.code === "KeyX" || e.code === "Space")) queuedShot = true;
+      });
+      window.addEventListener("keyup", function (e) { keys[e.code] = false; });
+      function bindPad(btn) {
+        var code = btn.getAttribute("data-key");
+        function on(e) { e.preventDefault(); keys[code] = true; if (code === "KeyK") queuedShot = true; btn.classList.add("held"); ac(); }
+        function off(e) { if (e) e.preventDefault(); keys[code] = false; btn.classList.remove("held"); }
+        btn.addEventListener("touchstart", on, { passive: false });
+        btn.addEventListener("touchend", off, { passive: false });
+        btn.addEventListener("touchcancel", off, { passive: false });
+        btn.addEventListener("mousedown", on);
+        btn.addEventListener("mouseup", off);
+        btn.addEventListener("mouseleave", off);
+        btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      }
+      var pads = document.querySelectorAll(".pad-btn");
+      for (var pi = 0; pi < pads.length; pi++) bindPad(pads[pi]);
+
+      function left() { return keys.ArrowLeft || keys.KeyA; }
+      function right() { return keys.ArrowRight || keys.KeyD; }
+      function jumpKey() { return keys.ArrowUp || keys.KeyW; }
+      function fireKey() { return keys.KeyK || keys.KeyJ || keys.KeyX || keys.Space; }
+
+      // ---------- banner (captain's lines) ----------
+      var bannerTimer = null;
+      function say(text, ms) {
+        bannerEl.textContent = text;
+        bannerEl.classList.add("show");
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(function () { bannerEl.classList.remove("show"); }, ms || 3200);
+      }
+
+      // ---------- game state ----------
+      var state = "menu"; // menu | l1 | l2 | over | win
+      var startTime = 0, elapsed = 0, totalKills = 0;
+      var stars = [];
+      for (var si = 0; si < 130; si++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + 0.4, p: Math.random() * 6.28 });
+
+      // ----- Level 1 -----
+      var L1_TOTAL = 14;
+      var player, enemies, pbolts, ebolts, pickups, l1 = {};
+      function resetLevel1() {
+        player = { x: 120, y: GROUND, vy: 0, hp: 100, face: 1, fireCd: 0, hurtT: 0, onGround: true, walkP: 0 };
+        enemies = []; pbolts = []; ebolts = []; pickups = [];
+        l1 = { spawned: 0, killed: 0, spawnT: 0.6, teaSpawned: false, done: false, doneT: 0 };
+      }
+      function spawnEnemy() {
+        var fromLeft = Math.random() < 0.22;
+        var type = Math.random() < 0.45 ? "drone" : "alien";
+        enemies.push({
+          x: fromLeft ? -40 : W + 40,
+          y: GROUND, hp: type === "drone" ? 3 : 2,
+          type: type,
+          speed: type === "drone" ? 52 : 78,
+          shootT: 1.2 + Math.random() * 1.6,
+          hitT: 0, walkP: Math.random() * 6
+        });
+        l1.spawned++;
+      }
+      function updateL1(dt) {
+        // player movement
+        var sp = 250;
+        if (left()) { player.x -= sp * dt; player.face = -1; player.walkP += dt * 10; }
+        if (right()) { player.x += sp * dt; player.face = 1; player.walkP += dt * 10; }
+        player.x = Math.max(24, Math.min(W - 24, player.x));
+        if (jumpKey() && player.onGround) { player.vy = -760; player.onGround = false; }
+        player.vy += 1950 * dt;
+        player.y += player.vy * dt;
+        if (player.y >= GROUND) { player.y = GROUND; player.vy = 0; player.onGround = true; }
+        player.fireCd -= dt; player.hurtT -= dt;
+        if ((fireKey() || queuedShot) && player.fireCd <= 0) {
+          queuedShot = false;
+          player.fireCd = 0.24;
+          pbolts.push({ x: player.x + player.face * 26, y: player.y - 44, vx: player.face * 660 });
+          sndPhaser();
+        }
+        // spawns
+        l1.spawnT -= dt;
+        if (l1.spawned < L1_TOTAL && l1.spawnT <= 0 && enemies.length < 5) { spawnEnemy(); l1.spawnT = 1.5; }
+        if (!l1.teaSpawned && l1.killed >= 7) {
+          l1.teaSpawned = true;
+          pickups.push({ x: 200 + Math.random() * (W - 400), y: GROUND, kind: "tea" });
+        }
+        // enemies
+        for (var i = enemies.length - 1; i >= 0; i--) {
+          var e = enemies[i];
+          e.hitT -= dt; e.walkP += dt * 6;
+          var dx = player.x - e.x;
+          var dir = dx > 0 ? 1 : -1;
+          if (Math.abs(dx) > 44) e.x += dir * e.speed * dt;
+          else if (player.hurtT <= 0 && Math.abs(player.y - e.y) < 60) {
+            player.hp -= e.type === "drone" ? 10 : 8;
+            player.hurtT = 0.7; sndHurt();
+            if (player.hp <= 0) return gameOver("Dronele te-au copleșit pe suprafață, căpitane. Echipajul îți va continua misiunea.");
+          }
+          if (e.type === "alien") {
+            e.shootT -= dt;
+            if (e.shootT <= 0 && Math.abs(dx) < 520) {
+              e.shootT = 2.3 + Math.random() * 0.8;
+              ebolts.push({ x: e.x + dir * 20, y: e.y - 46, vx: dir * 270 });
+            }
+          }
+        }
+        // player bolts
+        for (var b = pbolts.length - 1; b >= 0; b--) {
+          var pb = pbolts[b];
+          pb.x += pb.vx * dt;
+          if (pb.x < -30 || pb.x > W + 30) { pbolts.splice(b, 1); continue; }
+          for (var j = enemies.length - 1; j >= 0; j--) {
+            var en = enemies[j];
+            if (Math.abs(pb.x - en.x) < 26 && pb.y > en.y - 78 && pb.y < en.y) {
+              en.hp--; en.hitT = 0.12; sndHit();
+              pbolts.splice(b, 1);
+              if (en.hp <= 0) {
+                enemies.splice(j, 1); l1.killed++; totalKills++; sndBoom();
+                if (l1.killed === 7) say("„Jumătate din drum e făcut. Continuați.”", 2600);
+              }
+              break;
+            }
+          }
+        }
+        // enemy bolts
+        for (var eb = ebolts.length - 1; eb >= 0; eb--) {
+          var q = ebolts[eb];
+          q.x += q.vx * dt;
+          if (q.x < -20 || q.x > W + 20) { ebolts.splice(eb, 1); continue; }
+          if (Math.abs(q.x - player.x) < 20 && q.y > player.y - 74 && q.y < player.y && player.hurtT <= 0) {
+            player.hp -= 9; player.hurtT = 0.5; sndHurt(); ebolts.splice(eb, 1);
+            if (player.hp <= 0) return gameOver("Focul alienilor te-a doborât, căpitane. Dar povestea ta nu se termină aici.");
+          }
+        }
+        // pickups
+        for (var pk = pickups.length - 1; pk >= 0; pk--) {
+          var p = pickups[pk];
+          if (Math.abs(p.x - player.x) < 30 && Math.abs(player.y - GROUND) < 10) {
+            player.hp = Math.min(100, player.hp + 30);
+            pickups.splice(pk, 1); sndPickup();
+            say("„Ceai. Earl Grey. Fierbinte.” +30 integritate ☕", 2600);
+          }
+        }
+        // level complete
+        if (!l1.done && l1.killed >= L1_TOTAL && enemies.length === 0) {
+          l1.done = true;
+          say("„Suprafața e liberă. O persoană de teleportat. Energizați!”", 3400);
+        }
+        if (l1.done) {
+          l1.doneT += dt;
+          if (l1.doneT > 2.6) startLevel2();
+        }
+      }
+
+      // ----- Level 2 -----
+      var ship, torps, inv, ibolts, l2 = {};
+      function resetLevel2() {
+        ship = { x: W / 2, y: 478, shields: 100, fireCd: 0, hurtT: 0 };
+        torps = []; ibolts = [];
+        inv = [];
+        var rows = 4, cols = 8;
+        for (var r = 0; r < rows; r++)
+          for (var c = 0; c < cols; c++)
+            inv.push({ ox: 130 + c * 88, oy: 66 + r * 54, row: r, alive: true, wob: Math.random() * 6.28 });
+        l2 = { gx: 0, gy: 0, dir: 1, shootT: 1.0, alive: rows * cols, done: false };
+      }
+      function invSpeed() { return 26 + (32 - l2.alive) * 1.6; }
+      function updateL2(dt) {
+        var sp = 330;
+        if (left()) ship.x -= sp * dt;
+        if (right()) ship.x += sp * dt;
+        ship.x = Math.max(46, Math.min(W - 46, ship.x));
+        ship.fireCd -= dt; ship.hurtT -= dt;
+        if ((fireKey() || queuedShot) && ship.fireCd <= 0) {
+          queuedShot = false;
+          ship.fireCd = 0.26;
+          torps.push({ x: ship.x, y: ship.y - 26 });
+          sndTorp();
+        }
+        // formation movement
+        l2.gx += l2.dir * invSpeed() * dt;
+        var minX = 1e9, maxX = -1e9, maxY = 0;
+        for (var i = 0; i < inv.length; i++) {
+          var v = inv[i]; if (!v.alive) continue;
+          var ax = v.ox + l2.gx, ay = v.oy + l2.gy;
+          if (ax < minX) minX = ax; if (ax > maxX) maxX = ax; if (ay > maxY) maxY = ay;
+        }
+        if (minX < 40 || maxX > W - 40) { l2.dir *= -1; l2.gy += 20; l2.gx += l2.dir * 4; }
+        if (maxY > 428) return gameOver("Formația extraterestră a ajuns la navă. Scuturile nu au mai rezistat.");
+        // invader fire
+        l2.shootT -= dt;
+        if (l2.shootT <= 0) {
+          l2.shootT = 0.85;
+          var shooters = inv.filter(function (v) { return v.alive; });
+          if (shooters.length) {
+            var s = shooters[Math.floor(Math.random() * shooters.length)];
+            ibolts.push({ x: s.ox + l2.gx, y: s.oy + l2.gy + 16 });
+          }
+        }
+        // torpedoes
+        for (var t = torps.length - 1; t >= 0; t--) {
+          var tp = torps[t];
+          tp.y -= 580 * dt;
+          if (tp.y < -16) { torps.splice(t, 1); continue; }
+          for (var k = 0; k < inv.length; k++) {
+            var iv = inv[k]; if (!iv.alive) continue;
+            var ix = iv.ox + l2.gx, iy = iv.oy + l2.gy;
+            if (Math.abs(tp.x - ix) < 30 && Math.abs(tp.y - iy) < 20) {
+              iv.alive = false; l2.alive--; totalKills++; torps.splice(t, 1); sndBoom();
+              if (l2.alive === 16) say("„Jumătate din formație e doborâtă. Țineți așa!”", 2600);
+              break;
+            }
+          }
+        }
+        // invader bolts
+        for (var b2 = ibolts.length - 1; b2 >= 0; b2--) {
+          var ib = ibolts[b2];
+          ib.y += 250 * dt;
+          if (ib.y > H + 14) { ibolts.splice(b2, 1); continue; }
+          if (Math.abs(ib.x - ship.x) < 40 && Math.abs(ib.y - ship.y) < 20 && ship.hurtT <= 0) {
+            ship.shields -= 9; ship.hurtT = 0.4; sndHurt(); ibolts.splice(b2, 1);
+            if (ship.shields <= 0) return gameOver("Scuturile au căzut sub focul formației extraterestre. Nava te salută, căpitane.");
+          }
+        }
+        if (l2.alive <= 0 && !l2.done) { l2.done = true; winGame(); }
+      }
+
+      // ---------- flow ----------
+      function startGame() {
+        ac();
+        totalKills = 0; elapsed = 0; startTime = performance.now();
+        menuOverlay.classList.add("hidden");
+        overOverlay.classList.add("hidden");
+        winOverlay.classList.add("hidden");
+        resetLevel1();
+        state = "l1";
+        say("„Alertă roșie! Alieni pe suprafață. Fazerul… pe distrugere, de data asta.”", 3600);
+      }
+      function startLevel2() {
+        resetLevel2();
+        state = "l2";
+        say("„Am reluat comanda navei. Formație extraterestră în față — torpile la gata!”", 3600);
+      }
+      function gameOver(text) {
+        if (state === "over" || state === "win") return;
+        state = "over";
+        elapsed = (performance.now() - startTime) / 1000;
+        document.getElementById("overText").textContent = text;
+        overOverlay.classList.remove("hidden");
+        sndBoom();
+      }
+      function fmtTime(s) {
+        var m = Math.floor(s / 60), ss = Math.floor(s % 60);
+        return m + ":" + (ss < 10 ? "0" : "") + ss;
+      }
+      function winGame() {
+        state = "win";
+        elapsed = (performance.now() - startTime) / 1000;
+        document.getElementById("winStats").textContent =
+          "Dușmani învinși: " + totalKills + " · Timp: " + fmtTime(elapsed) + " · Integritate planetă: " +
+          Math.max(0, Math.round(player.hp)) + "% · Scuturi: " + Math.max(0, Math.round(ship.shields)) + "%";
+        winOverlay.classList.remove("hidden");
+        sndWarp();
+        tone(523, 523, 0.16, "sine", 0.07, 0.2); tone(659, 659, 0.16, "sine", 0.07, 0.38); tone(784, 784, 0.3, "sine", 0.07, 0.56);
+      }
+      document.getElementById("startBtn").addEventListener("click", startGame);
+      document.getElementById("retryBtn").addEventListener("click", startGame);
+      document.getElementById("againBtn").addEventListener("click", startGame);
+
+      // ---------- drawing ----------
+      function drawStars(tw) {
+        ctx.fillStyle = "#dfe9ff";
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          ctx.globalAlpha = 0.35 + 0.4 * Math.abs(Math.sin(tw * 0.001 + s.p));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.29); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      function bar(x, y, w, h, frac, color, label) {
+        ctx.fillStyle = "rgba(4,8,24,0.72)";
+        ctx.fillRect(x - 6, y - 18, w + 12, h + 26);
+        ctx.fillStyle = "#cdd9ff"; ctx.font = "600 12px 'Segoe UI', sans-serif"; ctx.textAlign = "left";
+        ctx.fillText(label, x, y - 5);
+        ctx.fillStyle = "#1a2450"; ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = color; ctx.fillRect(x, y, w * Math.max(0, Math.min(1, frac)), h);
+        ctx.strokeStyle = "#46579c"; ctx.strokeRect(x + 0.5, y + 0.5, w, h);
+      }
+      function drawCaptain(x, y, face, walkP, hurt) {
+        var bob = player.onGround && (left() || right()) ? Math.sin(walkP) * 2 : 0;
+        var legSwing = player.onGround && (left() || right()) ? Math.sin(walkP) * 6 : 0;
+        ctx.save(); ctx.translate(x, y + bob); ctx.scale(face, 1);
+        if (hurt > 0 && Math.floor(hurt * 14) % 2 === 0) ctx.globalAlpha = 0.45;
+        // legs
+        ctx.fillStyle = "#14161f";
+        ctx.fillRect(-11 + legSwing * 0.4, -26, 9, 26);
+        ctx.fillRect(3 - legSwing * 0.4, -26, 9, 26);
+        // torso — command red
+        ctx.fillStyle = "#a02330";
+        ctx.beginPath();
+        ctx.moveTo(-14, -58); ctx.lineTo(14, -58); ctx.lineTo(12, -24); ctx.lineTo(-12, -24); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#14161f"; ctx.fillRect(-14, -58, 28, 7); // black shoulders yoke
+        // comm badge
+        ctx.fillStyle = "#f2b23e";
+        ctx.beginPath(); ctx.moveTo(6, -46); ctx.lineTo(11, -41); ctx.lineTo(6, -36); ctx.lineTo(1, -41); ctx.closePath(); ctx.fill();
+        // rank pips
+        ctx.fillStyle = "#ffd98a";
+        for (var rp = 0; rp < 4; rp++) { ctx.beginPath(); ctx.arc(-9 + rp * 0, -62, 0, 0, 0); ctx.fill(); }
+        ctx.fillRect(-12, -63, 3, 3); ctx.fillRect(-7, -63, 3, 3); ctx.fillRect(-2, -63, 3, 3); ctx.fillRect(3, -63, 3, 3);
+        // arm + phaser
+        ctx.fillStyle = "#a02330"; ctx.fillRect(10, -52, 16, 7);
+        ctx.fillStyle = "#39415e"; ctx.fillRect(24, -53, 11, 6);
+        ctx.fillStyle = "#f2b23e"; ctx.fillRect(33, -52, 3, 3);
+        // head — bald, proud
+        ctx.fillStyle = "#e8b48c";
+        ctx.beginPath(); ctx.arc(0, -70, 12.5, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+        ctx.beginPath(); ctx.ellipse(-3.5, -76, 4.6, 2.8, -0.5, 0, 6.29); ctx.fill(); // shine
+        ctx.fillStyle = "#5b4632";
+        ctx.fillRect(-7, -71, 4, 1.8); ctx.fillRect(3, -71, 4, 1.8); // brows
+        ctx.fillStyle = "#26221e";
+        ctx.fillRect(-5.5, -68.5, 2.2, 2.2); ctx.fillRect(3.5, -68.5, 2.2, 2.2); // eyes
+        ctx.fillStyle = "#b97f56"; ctx.fillRect(-3, -60.5, 6, 1.6); // mouth, set firm
+        ctx.restore();
+      }
+      function drawDrone(e) {
+        ctx.save(); ctx.translate(e.x, e.y);
+        if (e.hitT > 0) ctx.globalAlpha = 0.55;
+        var dir = player.x > e.x ? 1 : -1; ctx.scale(dir, 1);
+        var lp = Math.sin(e.walkP) * 4;
+        ctx.fillStyle = "#23242c"; ctx.fillRect(-10 + lp * 0.4, -24, 8, 24); ctx.fillRect(3 - lp * 0.4, -24, 8, 24);
+        ctx.fillStyle = "#3a3d47"; ctx.fillRect(-14, -56, 28, 34);
+        ctx.fillStyle = "#101116"; ctx.fillRect(-14, -56, 28, 8);
+        ctx.fillStyle = "#57d7c5"; ctx.fillRect(2, -40, 9, 3); ctx.fillRect(-11, -33, 6, 3); // implants glow
+        ctx.fillStyle = "#c9ccd6"; ctx.beginPath(); ctx.arc(0, -66, 11, 0, 6.29); ctx.fill(); // pale head
+        ctx.fillStyle = "#14151a"; ctx.fillRect(2, -70, 10, 5); // eyepiece
+        ctx.fillStyle = "#ff4444"; ctx.beginPath(); ctx.arc(9, -67.5, 1.8, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#2a2c34"; ctx.fillRect(12, -48, 14, 6);
+        ctx.restore();
+        drawMiniHp(e);
+      }
+      function drawAlien(e) {
+        ctx.save(); ctx.translate(e.x, e.y);
+        if (e.hitT > 0) ctx.globalAlpha = 0.55;
+        var dir = player.x > e.x ? 1 : -1; ctx.scale(dir, 1);
+        var lp = Math.sin(e.walkP) * 5;
+        ctx.fillStyle = "#1d2b22"; ctx.fillRect(-10 + lp * 0.4, -24, 8, 24); ctx.fillRect(3 - lp * 0.4, -24, 8, 24);
+        ctx.fillStyle = "#274d3d"; ctx.fillRect(-13, -56, 26, 34);
+        ctx.fillStyle = "#c9a227"; ctx.fillRect(-13, -56, 26, 5); ctx.fillRect(-2, -30, 4, 8); // sash + insignia
+        ctx.fillStyle = "#7fae6e"; ctx.beginPath(); ctx.arc(0, -67, 11.5, 0, 6.29); ctx.fill(); // green head
+        ctx.fillStyle = "#7fae6e";
+        ctx.beginPath(); ctx.moveTo(-10, -74); ctx.lineTo(-16, -88); ctx.lineTo(-6, -78); ctx.closePath(); ctx.fill(); // pointed ear
+        ctx.beginPath(); ctx.moveTo(10, -74); ctx.lineTo(16, -88); ctx.lineTo(6, -78); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#20301c"; ctx.fillRect(-7, -69, 4.5, 2); ctx.fillRect(3, -69, 4.5, 2); // stern brows
+        ctx.fillStyle = "#0e1408"; ctx.fillRect(-5.5, -66, 2.2, 2.2); ctx.fillRect(3.8, -66, 2.2, 2.2);
+        ctx.fillStyle = "#39415e"; ctx.fillRect(11, -48, 15, 6); // disruptor
+        ctx.fillStyle = "#ff9d5c"; ctx.fillRect(24, -47, 3, 3);
+        ctx.restore();
+        drawMiniHp(e);
+      }
+      function drawMiniHp(e) {
+        var max = e.type === "drone" ? 3 : 2;
+        ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(e.x - 16, e.y - 100, 32, 5);
+        ctx.fillStyle = "#e2544e"; ctx.fillRect(e.x - 16, e.y - 100, 32 * (e.hp / max), 5);
+      }
+      function drawTea(p, t) {
+        ctx.save(); ctx.translate(p.x, p.y);
+        var bob = Math.sin(t * 0.004) * 3;
+        ctx.translate(0, bob - 14);
+        ctx.fillStyle = "#f4f6ff"; ctx.fillRect(-9, -6, 18, 12); // cup
+        ctx.strokeStyle = "#f4f6ff"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(12, 0, 4.5, -1.2, 1.2); ctx.stroke();
+        ctx.fillStyle = "#c97b2f"; ctx.fillRect(-9, -6, 18, 4); // tea
+        ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(-4, -12); ctx.quadraticCurveTo(-2, -17, -4, -21); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(3, -12); ctx.quadraticCurveTo(5, -17, 3, -21); ctx.stroke();
+        ctx.restore();
+      }
+      function drawL1(t) {
+        // sky
+        var g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, "#1b1040"); g.addColorStop(0.55, "#3a1c5e"); g.addColorStop(1, "#120a2a");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        drawStars(t);
+        // moons
+        ctx.fillStyle = "#e8ddff"; ctx.beginPath(); ctx.arc(810, 84, 30, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "rgba(190,170,240,0.5)"; ctx.beginPath(); ctx.arc(800, 76, 7, 0, 6.29); ctx.fill(); ctx.beginPath(); ctx.arc(822, 94, 5, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#b9a7e8"; ctx.beginPath(); ctx.arc(120, 130, 13, 0, 6.29); ctx.fill();
+        // mountains
+        ctx.fillStyle = "#241547";
+        ctx.beginPath(); ctx.moveTo(0, GROUND);
+        ctx.lineTo(120, 330); ctx.lineTo(260, 420); ctx.lineTo(400, 300); ctx.lineTo(560, 430); ctx.lineTo(720, 340); ctx.lineTo(860, 425); ctx.lineTo(960, 360); ctx.lineTo(960, GROUND); ctx.closePath(); ctx.fill();
+        // ground
+        ctx.fillStyle = "#2c1e4f"; ctx.fillRect(0, GROUND, W, H - GROUND);
+        ctx.fillStyle = "#3d2a6b"; ctx.fillRect(0, GROUND, W, 5);
+        ctx.fillStyle = "rgba(140,110,220,0.35)";
+        for (var i = 0; i < 14; i++) ctx.fillRect((i * 173) % W, GROUND + 16 + (i * 29) % 44, 22, 3);
+        // pickups, enemies, bolts
+        for (var pk = 0; pk < pickups.length; pk++) drawTea(pickups[pk], t);
+        for (var e = 0; e < enemies.length; e++) (enemies[e].type === "drone" ? drawDrone : drawAlien)(enemies[e]);
+        ctx.fillStyle = "#ffb03a";
+        for (var b = 0; b < pbolts.length; b++) { ctx.fillRect(pbolts[b].x - 13, pbolts[b].y - 2, 26, 4); }
+        ctx.fillStyle = "#7dff8a";
+        for (var eb = 0; eb < ebolts.length; eb++) { ctx.beginPath(); ctx.arc(ebolts[eb].x, ebolts[eb].y, 4.5, 0, 6.29); ctx.fill(); }
+        drawCaptain(player.x, player.y, player.face, player.walkP, player.hurtT);
+        // transport beam on completion
+        if (l1.done) {
+          ctx.fillStyle = "rgba(140,220,255," + (0.25 + 0.2 * Math.sin(t * 0.02)) + ")";
+          ctx.fillRect(player.x - 20, 60, 40, GROUND - 60);
+          ctx.fillStyle = "rgba(255,255,255,0.8)";
+          for (var sp2 = 0; sp2 < 12; sp2++) ctx.fillRect(player.x - 16 + (sp2 * 37) % 32, 70 + ((t * 0.35 + sp2 * 53) % (GROUND - 90)), 2.5, 2.5);
+        }
+        // HUD
+        bar(18, 30, 210, 13, player.hp / 100, player.hp > 30 ? "#57d7c5" : "#e2544e", "CĂPITAN · INTEGRITATE " + Math.max(0, Math.round(player.hp)) + "%");
+        ctx.fillStyle = "#cdd9ff"; ctx.font = "600 15px 'Segoe UI', sans-serif"; ctx.textAlign = "right";
+        ctx.fillText("NIVELUL 1 · PLANETA", W - 18, 26);
+        ctx.fillStyle = "#ffd98a";
+        ctx.fillText("Alieni învinși: " + l1.killed + " / " + L1_TOTAL, W - 18, 48);
+        ctx.textAlign = "left";
+      }
+      function drawShip(x, y, hurt) {
+        ctx.save(); ctx.translate(x, y);
+        if (hurt > 0 && Math.floor(hurt * 14) % 2 === 0) ctx.globalAlpha = 0.5;
+        // nacelles
+        ctx.fillStyle = "#8fa3cc"; ctx.fillRect(-46, 6, 30, 7); ctx.fillRect(16, 6, 30, 7);
+        ctx.fillStyle = "#ff5d5d"; ctx.fillRect(-49, 6, 5, 7); ctx.fillRect(44, 6, 5, 7);
+        // engineering hull
+        ctx.fillStyle = "#aebadd"; ctx.beginPath(); ctx.ellipse(0, 10, 13, 10, 0, 0, 6.29); ctx.fill();
+        // neck + saucer
+        ctx.fillStyle = "#c3cfe8"; ctx.fillRect(-4, -8, 8, 12);
+        ctx.beginPath(); ctx.ellipse(0, -12, 34, 11, 0, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#e6ecfa"; ctx.beginPath(); ctx.ellipse(0, -15, 15, 6, 0, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#57d7c5"; ctx.beginPath(); ctx.arc(0, -16, 3, 0, 6.29); ctx.fill();
+        ctx.restore();
+      }
+      function drawInvader(v, t) {
+        var x = v.ox + l2.gx, y = v.oy + l2.gy + Math.sin(t * 0.003 + v.wob) * 2;
+        var colors = ["#e2544e", "#b06ee2", "#57d7c5", "#f2b23e"];
+        ctx.save(); ctx.translate(x, y);
+        ctx.fillStyle = colors[v.row % 4];
+        ctx.beginPath();
+        ctx.moveTo(-26, 8); ctx.lineTo(-12, -6); ctx.lineTo(-5, -14); ctx.lineTo(5, -14); ctx.lineTo(12, -6); ctx.lineTo(26, 8); ctx.lineTo(14, 12); ctx.lineTo(-14, 12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(10,10,20,0.75)";
+        ctx.beginPath(); ctx.ellipse(0, -4, 8, 5, 0, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(-4, -5, 1.7, 0, 6.29); ctx.arc(4, -5, 1.7, 0, 6.29); ctx.fill();
+        ctx.restore();
+      }
+      function drawL2(t) {
+        ctx.fillStyle = "#04060f"; ctx.fillRect(0, 0, W, H);
+        drawStars(t);
+        // distant planet
+        ctx.fillStyle = "#274a8f"; ctx.beginPath(); ctx.arc(862, 452, 120, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "rgba(120,170,255,0.35)"; ctx.beginPath(); ctx.arc(830, 420, 90, 0, 6.29); ctx.fill();
+        for (var i = 0; i < inv.length; i++) if (inv[i].alive) drawInvader(inv[i], t);
+        // torpedoes
+        for (var tp = 0; tp < torps.length; tp++) {
+          ctx.fillStyle = "#ffd98a"; ctx.beginPath(); ctx.arc(torps[tp].x, torps[tp].y, 4, 0, 6.29); ctx.fill();
+          ctx.fillStyle = "rgba(255,180,80,0.4)"; ctx.beginPath(); ctx.arc(torps[tp].x, torps[tp].y, 8, 0, 6.29); ctx.fill();
+        }
+        ctx.fillStyle = "#ff7d6e";
+        for (var ib = 0; ib < ibolts.length; ib++) ctx.fillRect(ibolts[ib].x - 2, ibolts[ib].y - 7, 4, 14);
+        drawShip(ship.x, ship.y, ship.hurtT);
+        bar(18, 30, 210, 13, ship.shields / 100, ship.shields > 30 ? "#6ea8ff" : "#e2544e", "SCUTURI " + Math.max(0, Math.round(ship.shields)) + "%");
+        ctx.fillStyle = "#cdd9ff"; ctx.font = "600 15px 'Segoe UI', sans-serif"; ctx.textAlign = "right";
+        ctx.fillText("NIVELUL 2 · ORBITA", W - 18, 26);
+        ctx.fillStyle = "#ffd98a";
+        ctx.fillText("Nave rămase: " + l2.alive, W - 18, 48);
+        ctx.textAlign = "left";
+      }
+      function drawMenuScene(t) {
+        ctx.fillStyle = "#04060f"; ctx.fillRect(0, 0, W, H);
+        drawStars(t);
+        ctx.fillStyle = "#274a8f"; ctx.beginPath(); ctx.arc(150, 470, 150, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "rgba(120,170,255,0.3)"; ctx.beginPath(); ctx.arc(120, 440, 110, 0, 6.29); ctx.fill();
+        drawShip(W / 2, 250 + Math.sin(t * 0.0012) * 10, 0);
+        drawCaptain(150, 470, 1, 0, 0);
+      }
+
+      // ---------- main loop ----------
+      var last = performance.now();
+      function frame(now) {
+        var dt = Math.min(0.033, (now - last) / 1000);
+        last = now;
+        if (state === "l1") { updateL1(dt); drawL1(now); }
+        else if (state === "l2") { updateL2(dt); drawL2(now); }
+        else if (state === "menu") { drawMenuScene(now); }
+        else if (state === "over") { /* keep last frame */ }
+        else if (state === "win") { drawL2(now); }
+        requestAnimationFrame(frame);
+      }
+      resetLevel1(); resetLevel2();
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>
