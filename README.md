@@ -14,7 +14,9 @@ The bald captain in the red uniform fights with his phaser against drones and po
 
 ## How to play
 
-Open `index.html` in your browser — works with keyboard and on mobile, with touch buttons.
+▶️ **Play it live:** https://encryption-enchanter.github.io/cutzoo-make-it-so/
+
+No install, no account — it runs right in your browser, with keyboard and on mobile (touch buttons). Prefer offline? Download `index.html` from this repo and open it in any browser.
 
 - Move: ← → or A/D
 - Jump: ↑ or W
