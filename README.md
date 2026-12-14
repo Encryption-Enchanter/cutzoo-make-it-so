@@ -18,9 +18,10 @@ The bald captain in the red uniform fights with his phaser against drones and po
 
 No install, no account — it runs right in your browser, with keyboard and on mobile (touch buttons). Prefer offline? Download `index.html` from this repo and open it in any browser.
 
-- Move: ← → or A/D
-- Jump: ↑ or W
-- Phaser / torpedoes: K or Space
+- Move: ← → or A/D (WASD + arrow keys)
+- Jump: Space, ↑ or W (level 1)
+- Phaser: K or mouse 1 / mouse 2 (left / right click)
+- Torpedoes (level 2): K, Space or mouse 1 / mouse 2
 
 The "Tea. Earl Grey. Hot." bonus restores your health in level 1.
 
