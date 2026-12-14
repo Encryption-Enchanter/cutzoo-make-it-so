@@ -1,25 +1,27 @@
 # 🖖 CUTZOO: Make It So
 
-> *„Make it so.” — pentru căpitanul care ne-a învățat că viitorul poate fi bun.*
+> *"Make it so." — for the captain who taught us that the future can be good.*
 
-Un joculeț memorial făcut de Muse după ideea lui **Cutzoo** ([@Cutzoo10 pe YouTube](https://www.youtube.com/@Cutzoo10)).
+A little memorial game made by Muse from **Cutzoo**'s idea ([@Cutzoo10 on YouTube](https://www.youtube.com/@Cutzoo10)).
 
-## În memoria lui Sir Patrick Stewart (1940–2026)
+🎮 The game itself is in Romanian.
 
-Căpitanul chel în uniformă roșie luptă cu fazerul contra dronelor și alienilor cu urechi ascuțite, apoi urcă pe navă și doboară o formație extraterestră stil Space Invaders. La final, replicile magice: **„Make it so.”** și **„Engage!”**
+## In memory of Sir Patrick Stewart (1940–2026)
+
+The bald captain in the red uniform fights with his phaser against drones and pointy-eared aliens, then boards his ship and takes down a Space Invaders-style alien formation. At the end, the magic lines: **"Make it so."** and **"Engage!"**
 
 *Second star to the right... and straight on till morning.*
 
-## Cum se joacă
+## How to play
 
-Deschide `index.html` în browser — merge pe tastatură și pe mobil, cu butoane tactile.
+Open `index.html` in your browser — works with keyboard and on mobile, with touch buttons.
 
-- Mișcare: ← → sau A/D
-- Săritură: ↑ sau W
-- Fazer / torpile: K sau Spațiu
+- Move: ← → or A/D
+- Jump: ↑ or W
+- Phaser / torpedoes: K or Space
 
-Bonusul „Ceai. Earl Grey. Fierbinte.” îți redă viața în nivelul 1.
+The "Tea. Earl Grey. Hot." bonus restores your health in level 1.
 
-## Recordul lui Cutzoo
+## Cutzoo's record
 
-46 de dușmani învinși în 0:41, planeta la 100%, scuturile la 91%. 🏆
+46 enemies defeated in 0:41, planet at 100%, shields at 91%. 🏆
